@@ -322,6 +322,29 @@ test('api uuid_deepgramflux_configure reports what it cannot do', async(t) => {
   assert.ok(!mock.requests.find((r) => r.cmd === 'stt.configure'));
 });
 
+test('api uuid_<vendor>_turn_taking configure maps to tt.configure and returns its result', async(t) => {
+  const { ms, mock } = await setup(t);
+  const ep = await ms.createEndpoint({});
+  const update = {agentMessage: 'What is the best number to reach you, {name}?', language: 'en-US'};
+  const res = await ep.api('uuid_jambonz_turn_taking', `${ep.uuid} configure ${JSON.stringify(update)}`);
+  assert.equal(res.body, '+OK {"hold":true,"p":0.93}');
+  const req = mock.requests.find((r) => r.cmd === 'tt.configure');
+  assert.equal(req.ep, ep.uuid);
+  assert.deepEqual(req.data, update);
+});
+
+test('api uuid_<vendor>_turn_taking configure reports what it cannot do', async(t) => {
+  const { ms, mock } = await setup(t);
+  const ep = await ms.createEndpoint({});
+  const none = await ep.api('uuid_jambonz_turn_taking', `${ep.uuid} configure`);
+  assert.match(none.body, /^-ERR/);
+  const bad = await ep.api('uuid_jambonz_turn_taking', `${ep.uuid} configure {not json`);
+  assert.match(bad.body, /^-ERR/);
+  assert.ok(!mock.requests.find((r) => r.cmd === 'tt.configure'));
+  const unsupported = await ep.api('uuid_krisp_turn_taking', `${ep.uuid} configure {"vendorCannot":true}`);
+  assert.match(unsupported.body, /^-ERR/);
+});
+
 test('stt events deliver fsmrf header aliases', async(t) => {
   const { ms, mock } = await setup(t);
   const ep = await ms.createEndpoint({});
