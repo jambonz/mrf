@@ -130,6 +130,10 @@ class MockMediajam {
       case 'dub.sayOnTrack':
         res({});
         break;
+      case 'tt.configure':
+        if (frame.data && frame.data.vendorCannot) return fail('unsupported', 'vendor cannot be configured');
+        res({ hold: true, p: 0.93 });
+        break;
       case 'endpoint.info':
         res({ codec: 'PCMU', stats: { packetsIn: 0 } });
         break;
