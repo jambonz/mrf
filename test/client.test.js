@@ -312,6 +312,18 @@ test('api uuid_deepgramflux_configure maps to an stt.configure patch', async(t) 
   });
 });
 
+test('api uuid_deepgram_finalize maps to stt.finalize', async(t) => {
+  const { ms, mock } = await setup(t);
+  const ep = await ms.createEndpoint({});
+  const res = await ep.api('uuid_deepgram_finalize', `${ep.uuid} my_bug`);
+  assert.equal(res.body, '+OK');
+  const req = mock.requests.find((r) => r.cmd === 'stt.finalize');
+  assert.equal(req.ep, ep.uuid);
+  assert.deepEqual(req.data, {bugname: 'my_bug'});
+  const bad = await ep.api('uuid_deepgram_finalize', ep.uuid);
+  assert.match(bad.body, /^-ERR/);
+});
+
 test('api uuid_deepgramflux_configure reports what it cannot do', async(t) => {
   const { ms, mock } = await setup(t);
   const ep = await ms.createEndpoint({});
