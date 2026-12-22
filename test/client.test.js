@@ -312,7 +312,7 @@ test('api uuid_deepgramflux_configure maps to an stt.configure patch', async(t) 
   });
 });
 
-test('api uuid_deepgram_finalize maps to stt.finalize', async(t) => {
+test('api uuid_<vendor>_finalize maps to stt.finalize', async(t) => {
   const { ms, mock } = await setup(t);
   const ep = await ms.createEndpoint({});
   const res = await ep.api('uuid_deepgram_finalize', `${ep.uuid} my_bug`);
@@ -320,6 +320,9 @@ test('api uuid_deepgram_finalize maps to stt.finalize', async(t) => {
   const req = mock.requests.find((r) => r.cmd === 'stt.finalize');
   assert.equal(req.ep, ep.uuid);
   assert.deepEqual(req.data, {bugname: 'my_bug'});
+  const other = await ep.api('uuid_soniox_finalize', `${ep.uuid} other_bug`);
+  assert.equal(other.body, '+OK');
+  assert.deepEqual(mock.requests.filter((r) => r.cmd === 'stt.finalize').pop().data, {bugname: 'other_bug'});
   const bad = await ep.api('uuid_deepgram_finalize', ep.uuid);
   assert.match(bad.body, /^-ERR/);
 });
