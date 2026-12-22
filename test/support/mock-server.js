@@ -118,6 +118,7 @@ class MockMediajam {
       case 'stt.start':
       case 'stt.stop':
       case 'stt.configure':
+      case 'stt.finalize':
       case 'endpoint.set':
       case 'endpoint.mute':
       case 'endpoint.unmute':
